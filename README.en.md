@@ -16,7 +16,7 @@ and the author's demo links.
 
 | Category | What | Entries |
 |---|---|---|
-| [godot](godot/README.en.md) | Godot engine, gameplay, rendering | 2 |
+| [godot](godot/README.en.md) | Godot engine, gameplay, rendering | 3 |
 | [blender](blender/README.en.md) | Modelling, materials, rigging, animation | 3 |
 | [video_gen](video_gen/README.en.md) | AI video and image generation (MiniMax H3 and others) | 1 |
 | [vfx](vfx/README.en.md) | Effects, shaders, particles | 1 |
@@ -24,6 +24,7 @@ and the author's demo links.
 
 ## Latest (7 days) · [Full list](full.en.md)
 
+- 2026-11-24 · godot · [Worlds Upon The Wind: a solo dev's launch postmortem and open-source project](godot/2026-11-24-solo-deckbuilder-postmortem/README.en.md)
 - 2026-11-21 · blender · [AnyMachine: making AI-generated meshes actually move](blender/2026-11-21-anymachine-rigs/README.en.md)
 - 2026-11-20 · godot · [sprite-stacking: four orthographic views into rotatable 3D pixel art](godot/2026-11-20-sprite-stacking/README.en.md)
 - 2026-11-20 · blender · [MotionBricks: a real-time motion in-betweening model](blender/2026-11-20-motionbricks/README.en.md)

@@ -14,7 +14,7 @@
 
 | 分类 | 内容 | 条目 |
 |---|---|---|
-| [godot](godot/) | Godot 引擎、玩法、渲染 | 2 |
+| [godot](godot/) | Godot 引擎、玩法、渲染 | 3 |
 | [blender](blender/) | 建模、材质、绑定、动画 | 3 |
 | [video_gen](video_gen/) | AI 视频与图像生成（MiniMax H3 等） | 1 |
 | [vfx](vfx/) | 特效、shader、粒子 | 1 |
@@ -22,6 +22,7 @@
 
 ## 最近更新（7 天） · [完整列表](full.md)
 
+- 2026-11-24 · godot · [Worlds Upon The Wind：独立开发者的发售复盘与开源工程](godot/2026-11-24-solo-deckbuilder-postmortem/)
 - 2026-11-21 · blender · [AnyMachine：让 AI 生成的模型真的能动](blender/2026-11-21-anymachine-rigs/)
 - 2026-11-20 · godot · [sprite-stacking：四张正交视图变能转的 3D 像素画](godot/2026-11-20-sprite-stacking/)
 - 2026-11-20 · blender · [MotionBricks：实时生成角色动作的补间模型](blender/2026-11-20-motionbricks/)
