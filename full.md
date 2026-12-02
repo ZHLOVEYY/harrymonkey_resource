@@ -4,6 +4,10 @@
 
 按日期倒序，由 `new_entry.py` 从各分类的表格生成，请勿手改。[返回首页](README.md)
 
+## 2026-12
+
+- 2026-12-02 · godot · [Godot 4.7 运行时非 Voronoi 平面切割破碎](godot/2026-12-02-openfracture-mesh-fracture/) · 复现
+
 ## 2026-11
 
 - 2026-11-24 · godot · [Worlds Upon The Wind：独立开发者的发售复盘与开源工程](godot/2026-11-24-solo-deckbuilder-postmortem/) · 收藏
