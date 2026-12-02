@@ -22,7 +22,7 @@ and the author's demo links.
 | [vfx](vfx/README.en.md) | Effects, shaders, particles | 1 |
 | [sound](sound/README.en.md) | Sound effects, music, voice | 0 |
 
-## Latest (7 days) · [Full list](full.en.md)
+## Latest (7 days — if it's quiet here, I'm deep in my own project~~) · [Full list](full.en.md)
 
 - 2026-12-02 · godot · [Godot 4.7 Runtime Non-Voronoi Mesh Fracturing](godot/2026-12-02-openfracture-mesh-fracture/README.en.md)
 

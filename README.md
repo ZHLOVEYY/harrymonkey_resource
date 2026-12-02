@@ -20,7 +20,7 @@
 | [vfx](vfx/) | 特效、shader、粒子 | 1 |
 | [sound](sound/) | 音效、音乐、配音 | 0 |
 
-## 最近更新（7 天） · [完整列表](full.md)
+## 最近更新（7 天，如果发的少，说明是在专注自己的项目～～） · [完整列表](full.md)
 
 - 2026-12-02 · godot · [Godot 4.7 运行时非 Voronoi 平面切割破碎](godot/2026-12-02-openfracture-mesh-fracture/)
 
