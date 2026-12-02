@@ -6,6 +6,8 @@
 
 ## 2026-12
 
+- 2026-12-02 · video_gen · [单图自动转 2.5D Live2D 流程复现与独立 Skill](video_gen/2026-12-02-auto-live2d-pipeline/) · 复现
+- 2026-12-02 · godot · [魂类 Boss AI 架构复现（Godot 4.7）](godot/2026-12-02-souls-boss-ai/) · 复现
 - 2026-12-02 · godot · [Godot 4.7 运行时非 Voronoi 平面切割破碎](godot/2026-12-02-openfracture-mesh-fracture/) · 复现
 
 ## 2026-11
