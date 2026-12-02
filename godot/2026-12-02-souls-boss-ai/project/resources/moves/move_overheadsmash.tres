@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BossMove" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/action_data.gd" id="1_1akg1"]
+[ext_resource type="Script" path="res://scripts/core/action_window.gd" id="2_pxi6k"]
+[ext_resource type="Script" path="res://scripts/boss/boss_move.gd" id="3_ipjhe"]
+
+[sub_resource type="Resource" id="Resource_iq68d"]
+script = ExtResource("2_pxi6k")
+type = 3
+end = 0.56
+
+[sub_resource type="Resource" id="Resource_s86gb"]
+script = ExtResource("2_pxi6k")
+start = 0.66
+end = 0.96
+
+[sub_resource type="Resource" id="Resource_wscoj"]
+script = ExtResource("2_pxi6k")
+type = 2
+start = 0.38
+end = 1.02
+
+[sub_resource type="Resource" id="Resource_526re"]
+script = ExtResource("1_1akg1")
+action_name = "Boss_GuardSmash"
+anim_name = "Melee_2H_Attack_Chop"
+duration = 1.55
+hold_at = 0.36
+hold_for = 0.18
+hold_rate = 0.18
+step_forward = 1.4
+step_start = 0.35
+step_time = 0.38
+windows = Array[ExtResource("2_pxi6k")]([SubResource("Resource_iq68d"), SubResource("Resource_s86gb"), SubResource("Resource_wscoj")])
+damage = 34.0
+poise_damage = 55.0
+hit_stop = 0.13
+breaks_guard = true
+
+[resource]
+script = ExtResource("3_ipjhe")
+move_name = "OverheadSmash"
+action = SubResource("Resource_526re")
+max_range = 4.2
+max_angle = 80.0
+cooldown = 3.2
+anti_guard = true
+shockwave_at = 0.72
+shockwave_radius = 4.0
+recover_time = 0.55

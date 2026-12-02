@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/action_data.gd" id="1_yfle7"]
+[ext_resource type="Script" path="res://scripts/core/action_window.gd" id="2_sr2gv"]
+
+[sub_resource type="Resource" id="Resource_8neyl"]
+script = ExtResource("2_sr2gv")
+type = 3
+end = 0.36
+
+[sub_resource type="Resource" id="Resource_dwr70"]
+script = ExtResource("2_sr2gv")
+start = 0.44
+end = 0.7
+
+[sub_resource type="Resource" id="Resource_qcgyb"]
+script = ExtResource("2_sr2gv")
+type = 2
+start = 0.34
+end = 0.75
+
+[resource]
+script = ExtResource("1_yfle7")
+action_name = "Boss_Slash_End"
+anim_name = "Melee_2H_Attack_Slice"
+playback_speed = 0.85
+duration = 1.4
+hold_at = 0.88
+hold_for = 0.24
+hold_rate = 0.25
+step_forward = 1.2
+step_start = 0.25
+windows = Array[ExtResource("2_sr2gv")]([SubResource("Resource_8neyl"), SubResource("Resource_dwr70"), SubResource("Resource_qcgyb")])
+damage = 22.0
+poise_damage = 32.0
+hit_stop = 0.09

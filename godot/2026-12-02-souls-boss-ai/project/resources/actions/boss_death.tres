@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/action_data.gd" id="1_6uok3"]
+[ext_resource type="Script" path="res://scripts/core/action_window.gd" id="2_bn4jl"]
+
+[resource]
+script = ExtResource("1_6uok3")
+action_name = "Boss_Death"
+anim_name = "Death_B"
+duration = 2.5
+category = 3
+step_time = 0.0
+damage = 0.0
+poise_damage = 0.0
+hit_stop = 0.0
+unparryable = true

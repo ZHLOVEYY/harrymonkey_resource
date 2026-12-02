@@ -1,0 +1,487 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/boss_arena_main.gd" id="1_84w8w"]
+[ext_resource type="Script" path="res://scripts/boss/boss_controller.gd" id="2_6wr5o"]
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="3_vi6v3"]
+[ext_resource type="Script" path="res://scripts/combat/camera_rig.gd" id="4_cwigj"]
+[ext_resource type="Script" path="res://scripts/combat/demo_director.gd" id="5_io3m0"]
+[ext_resource type="Script" path="res://scripts/ui/debug_hud.gd" id="6_i50kd"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tlvdt"]
+sky_top_color = Color(0.05, 0.07, 0.14, 1)
+sky_horizon_color = Color(0.14, 0.13, 0.18, 1)
+ground_bottom_color = Color(0.04, 0.04, 0.06, 1)
+ground_horizon_color = Color(0.1, 0.09, 0.13, 1)
+
+[sub_resource type="Sky" id="Sky_pd8li"]
+sky_material = SubResource("ProceduralSkyMaterial_tlvdt")
+
+[sub_resource type="Environment" id="Environment_rnigd"]
+background_mode = 2
+sky = SubResource("Sky_pd8li")
+ambient_light_source = 2
+ambient_light_color = Color(0.24, 0.28, 0.4, 1)
+ambient_light_energy = 0.72
+tonemap_mode = 3
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.85
+glow_bloom = 0.25
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_light_color = Color(0.09, 0.1, 0.15, 1)
+fog_density = 0.018
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t0ayj"]
+size = Vector3(32, 1, 32)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vfq8f"]
+albedo_color = Color(0.24, 0.25, 0.29, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_nvwov"]
+size = Vector3(3.92, 0.24, 3.92)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1400f"]
+albedo_color = Color(0.19, 0.2, 0.24, 1)
+roughness = 0.92
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4pbd4"]
+top_radius = 0.65
+bottom_radius = 0.78
+height = 6.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0dfqf"]
+albedo_color = Color(1, 0.52, 0.14, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.1, 1)
+emission_energy_multiplier = 3.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_ix723"]
+radius = 0.24
+height = 0.52
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ml25r"]
+radius = 0.62
+height = 2.65
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yyhgh"]
+radius = 0.82
+height = 2.75
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_laqto"]
+radius = 0.45
+height = 1.85
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5l7ki"]
+radius = 0.62
+height = 1.95
+
+[node name="BossArena" type="Node3D" unique_id=2125199518]
+script = ExtResource("1_84w8w")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1126066896]
+environment = SubResource("Environment_rnigd")
+
+[node name="MoonKeyLight" type="DirectionalLight3D" parent="." unique_id=1109288307]
+transform = Transform3D(0.8480481, -0.3938068, 0.35458517, 0, 0.66913056, 0.74314487, -0.52991927, -0.63022256, 0.5674549, 0, 0, 0)
+light_color = Color(0.76, 0.84, 1, 1)
+light_energy = 1.35
+shadow_enabled = true
+shadow_blur = 1.4
+
+[node name="EmberRimLight" type="DirectionalLight3D" parent="." unique_id=155581820]
+transform = Transform3D(-0.7880108, 0.25041208, -0.5624347, 0, 0.9135454, 0.40673664, 0.61566144, 0.32051286, -0.7198836, 0, 0, 0)
+light_color = Color(1, 0.56, 0.28, 1)
+light_energy = 0.65
+
+[node name="ArenaFloorCollision" type="StaticBody3D" parent="." unique_id=805591030]
+collision_mask = 0
+
+[node name="FloorBox" type="CollisionShape3D" parent="ArenaFloorCollision" unique_id=1737684226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_t0ayj")
+
+[node name="StoneArena" type="Node3D" parent="." unique_id=939045536]
+
+[node name="Slab_0_0" type="MeshInstance3D" parent="StoneArena" unique_id=1200199178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.12, -12)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_0_1" type="MeshInstance3D" parent="StoneArena" unique_id=402602486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.12, -8)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_0_2" type="MeshInstance3D" parent="StoneArena" unique_id=2110306060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.12, -4)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_0_3" type="MeshInstance3D" parent="StoneArena" unique_id=1059405699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.12, 0)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_0_4" type="MeshInstance3D" parent="StoneArena" unique_id=97383633]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.12, 4)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_0_5" type="MeshInstance3D" parent="StoneArena" unique_id=473144628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.12, 8)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_0_6" type="MeshInstance3D" parent="StoneArena" unique_id=1452860866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.12, 12)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_1_0" type="MeshInstance3D" parent="StoneArena" unique_id=704183501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.12, -12)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_1_1" type="MeshInstance3D" parent="StoneArena" unique_id=119835661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.12, -8)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_1_2" type="MeshInstance3D" parent="StoneArena" unique_id=920648790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.12, -4)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_1_3" type="MeshInstance3D" parent="StoneArena" unique_id=1982685913]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.12, 0)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_1_4" type="MeshInstance3D" parent="StoneArena" unique_id=36329536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.12, 4)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_1_5" type="MeshInstance3D" parent="StoneArena" unique_id=667165064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.12, 8)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_1_6" type="MeshInstance3D" parent="StoneArena" unique_id=1311541547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.12, 12)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_2_0" type="MeshInstance3D" parent="StoneArena" unique_id=1052164426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.12, -12)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_2_1" type="MeshInstance3D" parent="StoneArena" unique_id=2135573953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.12, -8)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_2_2" type="MeshInstance3D" parent="StoneArena" unique_id=1127886027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.12, -4)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_2_3" type="MeshInstance3D" parent="StoneArena" unique_id=103576804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.12, 0)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_2_4" type="MeshInstance3D" parent="StoneArena" unique_id=1046544289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.12, 4)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_2_5" type="MeshInstance3D" parent="StoneArena" unique_id=768671594]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.12, 8)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_2_6" type="MeshInstance3D" parent="StoneArena" unique_id=101092452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.12, 12)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_3_0" type="MeshInstance3D" parent="StoneArena" unique_id=732727818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -12)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_3_1" type="MeshInstance3D" parent="StoneArena" unique_id=719993905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -8)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_3_2" type="MeshInstance3D" parent="StoneArena" unique_id=1712935989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -4)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_3_3" type="MeshInstance3D" parent="StoneArena" unique_id=874590583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_3_4" type="MeshInstance3D" parent="StoneArena" unique_id=1118482499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 4)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_3_5" type="MeshInstance3D" parent="StoneArena" unique_id=1728302707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 8)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_3_6" type="MeshInstance3D" parent="StoneArena" unique_id=103535185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 12)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_4_0" type="MeshInstance3D" parent="StoneArena" unique_id=366249783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.12, -12)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_4_1" type="MeshInstance3D" parent="StoneArena" unique_id=1824724733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.12, -8)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_4_2" type="MeshInstance3D" parent="StoneArena" unique_id=349277293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.12, -4)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_4_3" type="MeshInstance3D" parent="StoneArena" unique_id=1764056793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.12, 0)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_4_4" type="MeshInstance3D" parent="StoneArena" unique_id=727172481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.12, 4)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_4_5" type="MeshInstance3D" parent="StoneArena" unique_id=736844668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.12, 8)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_4_6" type="MeshInstance3D" parent="StoneArena" unique_id=1968782835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.12, 12)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_5_0" type="MeshInstance3D" parent="StoneArena" unique_id=447206282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.12, -12)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_5_1" type="MeshInstance3D" parent="StoneArena" unique_id=1281864762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.12, -8)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_5_2" type="MeshInstance3D" parent="StoneArena" unique_id=1885242452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.12, -4)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_5_3" type="MeshInstance3D" parent="StoneArena" unique_id=1615678597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.12, 0)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_5_4" type="MeshInstance3D" parent="StoneArena" unique_id=752294479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.12, 4)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_5_5" type="MeshInstance3D" parent="StoneArena" unique_id=673084978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.12, 8)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_5_6" type="MeshInstance3D" parent="StoneArena" unique_id=968760197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.12, 12)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_6_0" type="MeshInstance3D" parent="StoneArena" unique_id=156076859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.12, -12)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_6_1" type="MeshInstance3D" parent="StoneArena" unique_id=815164694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.12, -8)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_6_2" type="MeshInstance3D" parent="StoneArena" unique_id=1271987856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.12, -4)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_6_3" type="MeshInstance3D" parent="StoneArena" unique_id=1674978254]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.12, 0)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_6_4" type="MeshInstance3D" parent="StoneArena" unique_id=16450965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.12, 4)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_6_5" type="MeshInstance3D" parent="StoneArena" unique_id=841133237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.12, 8)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Slab_6_6" type="MeshInstance3D" parent="StoneArena" unique_id=2076672004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.12, 12)
+material_override = SubResource("StandardMaterial3D_vfq8f")
+mesh = SubResource("BoxMesh_nvwov")
+
+[node name="Pillar_0" type="MeshInstance3D" parent="StoneArena" unique_id=1504425936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.532227, 3.2, 4.3625913)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("CylinderMesh_4pbd4")
+
+[node name="BrazierFlame_0" type="MeshInstance3D" parent="StoneArena" unique_id=357506011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.163037, 2.8, 3.7954543)
+material_override = SubResource("StandardMaterial3D_0dfqf")
+mesh = SubResource("SphereMesh_ix723")
+
+[node name="TorchLight_0" type="OmniLight3D" parent="StoneArena" unique_id=634147117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.847071, 3.1, 3.6645765)
+light_color = Color(1, 0.56, 0.22, 1)
+light_energy = 4.2
+omni_range = 12.5
+omni_attenuation = 1.4
+
+[node name="Pillar_1" type="MeshInstance3D" parent="StoneArena" unique_id=1795087503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3625913, 3.2, 10.532227)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("CylinderMesh_4pbd4")
+
+[node name="Pillar_2" type="MeshInstance3D" parent="StoneArena" unique_id=277454992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3625913, 3.2, 10.532227)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("CylinderMesh_4pbd4")
+
+[node name="BrazierFlame_2" type="MeshInstance3D" parent="StoneArena" unique_id=790909896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7954543, 2.8, 9.163037)
+material_override = SubResource("StandardMaterial3D_0dfqf")
+mesh = SubResource("SphereMesh_ix723")
+
+[node name="TorchLight_2" type="OmniLight3D" parent="StoneArena" unique_id=891728864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6645765, 3.1, 8.847071)
+light_color = Color(1, 0.56, 0.22, 1)
+light_energy = 4.2
+omni_range = 12.5
+omni_attenuation = 1.4
+
+[node name="Pillar_3" type="MeshInstance3D" parent="StoneArena" unique_id=2057004096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.532227, 3.2, 4.3625913)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("CylinderMesh_4pbd4")
+
+[node name="Pillar_4" type="MeshInstance3D" parent="StoneArena" unique_id=1406199375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.532227, 3.2, -4.3625913)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("CylinderMesh_4pbd4")
+
+[node name="BrazierFlame_4" type="MeshInstance3D" parent="StoneArena" unique_id=653486459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.163037, 2.8, -3.7954543)
+material_override = SubResource("StandardMaterial3D_0dfqf")
+mesh = SubResource("SphereMesh_ix723")
+
+[node name="TorchLight_4" type="OmniLight3D" parent="StoneArena" unique_id=721998292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.847071, 3.1, -3.6645765)
+light_color = Color(1, 0.56, 0.22, 1)
+light_energy = 4.2
+omni_range = 12.5
+omni_attenuation = 1.4
+
+[node name="Pillar_5" type="MeshInstance3D" parent="StoneArena" unique_id=224339873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3625913, 3.2, -10.532227)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("CylinderMesh_4pbd4")
+
+[node name="Pillar_6" type="MeshInstance3D" parent="StoneArena" unique_id=1381632049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3625913, 3.2, -10.532227)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("CylinderMesh_4pbd4")
+
+[node name="BrazierFlame_6" type="MeshInstance3D" parent="StoneArena" unique_id=567277551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7954543, 2.8, -9.163037)
+material_override = SubResource("StandardMaterial3D_0dfqf")
+mesh = SubResource("SphereMesh_ix723")
+
+[node name="TorchLight_6" type="OmniLight3D" parent="StoneArena" unique_id=1021493856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6645765, 3.1, -8.847071)
+light_color = Color(1, 0.56, 0.22, 1)
+light_energy = 4.2
+omni_range = 12.5
+omni_attenuation = 1.4
+
+[node name="Pillar_7" type="MeshInstance3D" parent="StoneArena" unique_id=426172305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.532227, 3.2, -4.3625913)
+material_override = SubResource("StandardMaterial3D_1400f")
+mesh = SubResource("CylinderMesh_4pbd4")
+
+[node name="Boss" type="CharacterBody3D" parent="." unique_id=1729444743]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.2, 0, -2.6)
+collision_layer = 8
+collision_mask = 9
+script = ExtResource("2_6wr5o")
+
+[node name="BodyShape" type="CollisionShape3D" parent="Boss" unique_id=891995833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0)
+shape = SubResource("CapsuleShape3D_ml25r")
+
+[node name="Hurtbox" type="Area3D" parent="Boss" unique_id=804294380]
+collision_layer = 4
+collision_mask = 0
+
+[node name="HurtShape" type="CollisionShape3D" parent="Boss/Hurtbox" unique_id=970312770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+shape = SubResource("CapsuleShape3D_yyhgh")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1606794366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 2.8)
+collision_layer = 8
+collision_mask = 9
+script = ExtResource("3_vi6v3")
+
+[node name="BodyShape" type="CollisionShape3D" parent="Player" unique_id=193103760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+shape = SubResource("CapsuleShape3D_laqto")
+
+[node name="Hurtbox" type="Area3D" parent="Player" unique_id=1413381389]
+collision_layer = 2
+collision_mask = 0
+
+[node name="HurtShape" type="CollisionShape3D" parent="Player/Hurtbox" unique_id=514840397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+shape = SubResource("CapsuleShape3D_5l7ki")
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=1715733256]
+script = ExtResource("4_cwigj")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=1410280304]
+current = true
+fov = 48.0
+
+[node name="DemoDirector" type="Node" parent="." unique_id=303905894]
+script = ExtResource("5_io3m0")
+
+[node name="DebugHud" type="CanvasLayer" parent="." unique_id=330387982]
+script = ExtResource("6_i50kd")

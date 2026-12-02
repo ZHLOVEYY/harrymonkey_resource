@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BossMove" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/action_data.gd" id="1_flw1a"]
+[ext_resource type="Script" path="res://scripts/core/action_window.gd" id="2_fuff6"]
+[ext_resource type="Script" path="res://scripts/boss/boss_move.gd" id="3_avewa"]
+
+[sub_resource type="Resource" id="Resource_u6ojx"]
+script = ExtResource("2_fuff6")
+type = 3
+end = 0.35
+
+[sub_resource type="Resource" id="Resource_vx7r7"]
+script = ExtResource("2_fuff6")
+start = 0.48
+end = 0.98
+
+[sub_resource type="Resource" id="Resource_dr0hh"]
+script = ExtResource("2_fuff6")
+type = 2
+start = 0.25
+end = 1.1
+
+[sub_resource type="Resource" id="Resource_1hyq7"]
+script = ExtResource("1_flw1a")
+action_name = "Boss_FlameSpin"
+anim_name = "Melee_2H_Attack_Spin"
+playback_speed = 1.35
+duration = 1.6
+step_forward = 1.8
+step_start = 0.25
+step_time = 0.55
+windows = Array[ExtResource("2_fuff6")]([SubResource("Resource_u6ojx"), SubResource("Resource_vx7r7"), SubResource("Resource_dr0hh")])
+damage = 32.0
+poise_damage = 50.0
+hit_stop = 0.12
+
+[resource]
+script = ExtResource("3_avewa")
+move_name = "FlameWhirl"
+action = SubResource("Resource_1hyq7")
+max_range = 4.8
+max_angle = 130.0
+from_phase = 1
+cooldown = 4.5
+weight = 1.5
+shockwave_at = 0.55
+shockwave_radius = 4.6
+recover_time = 0.55

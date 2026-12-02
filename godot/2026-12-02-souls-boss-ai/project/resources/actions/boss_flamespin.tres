@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/action_data.gd" id="1_arnbe"]
+[ext_resource type="Script" path="res://scripts/core/action_window.gd" id="2_tsqpu"]
+
+[sub_resource type="Resource" id="Resource_u6ojx"]
+script = ExtResource("2_tsqpu")
+type = 3
+end = 0.35
+
+[sub_resource type="Resource" id="Resource_vx7r7"]
+script = ExtResource("2_tsqpu")
+start = 0.48
+end = 0.98
+
+[sub_resource type="Resource" id="Resource_dr0hh"]
+script = ExtResource("2_tsqpu")
+type = 2
+start = 0.25
+end = 1.1
+
+[resource]
+script = ExtResource("1_arnbe")
+action_name = "Boss_FlameSpin"
+anim_name = "Melee_2H_Attack_Spin"
+playback_speed = 1.35
+duration = 1.6
+step_forward = 1.8
+step_start = 0.25
+step_time = 0.55
+windows = Array[ExtResource("2_tsqpu")]([SubResource("Resource_u6ojx"), SubResource("Resource_vx7r7"), SubResource("Resource_dr0hh")])
+damage = 32.0
+poise_damage = 50.0
+hit_stop = 0.12
