@@ -14,7 +14,7 @@
 
 | 分类 | 内容 | 条目 |
 |---|---|---|
-| [godot](godot/) | Godot 引擎、玩法、渲染 | 5 |
+| [godot](godot/) | Godot 引擎、玩法、渲染 | 6 |
 | [blender](blender/) | 建模、材质、绑定、动画 | 3 |
 | [video_gen](video_gen/) | AI 视频与图像生成（MiniMax H3 等） | 2 |
 | [vfx](vfx/) | 特效、shader、粒子 | 1 |
@@ -24,6 +24,7 @@
 
 - 2026-12-02 · video_gen · [单图自动转 2.5D Live2D 流程复现与独立 Skill](video_gen/2026-12-02-auto-live2d-pipeline/)
 - 2026-12-02 · godot · [魂类 Boss AI 架构复现（Godot 4.7）](godot/2026-12-02-souls-boss-ai/)
+- 2026-12-02 · godot · [skill-endless-scene：让 AI 按视差公式和尺寸表搭无限 3D 飙车场景](godot/2026-12-02-endless-scene-skill/)
 - 2026-12-02 · godot · [Godot 4.7 运行时非 Voronoi 平面切割破碎](godot/2026-12-02-openfracture-mesh-fracture/)
 
 ## 条目的两种形态

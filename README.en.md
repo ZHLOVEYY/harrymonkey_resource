@@ -16,7 +16,7 @@ and the author's demo links.
 
 | Category | What | Entries |
 |---|---|---|
-| [godot](godot/README.en.md) | Godot engine, gameplay, rendering | 5 |
+| [godot](godot/README.en.md) | Godot engine, gameplay, rendering | 6 |
 | [blender](blender/README.en.md) | Modelling, materials, rigging, animation | 3 |
 | [video_gen](video_gen/README.en.md) | AI video and image generation (MiniMax H3 and others) | 2 |
 | [vfx](vfx/README.en.md) | Effects, shaders, particles | 1 |
@@ -25,6 +25,7 @@ and the author's demo links.
 ## Latest (7 days — if it's quiet here, I'm deep in my own project~~) · [Full list](full.en.md)
 
 - 2026-12-02 · video_gen · [Single Illustration to 2.5D Live2D Pipeline & Reusable Skill](video_gen/2026-12-02-auto-live2d-pipeline/README.en.md)
+- 2026-12-02 · godot · [skill-endless-scene: an agent skill for procedural endless 3D travel scenes](godot/2026-12-02-endless-scene-skill/README.en.md)
 - 2026-12-02 · godot · [Souls-like Boss AI Architecture in Godot 4.7](godot/2026-12-02-souls-boss-ai/README.en.md)
 - 2026-12-02 · godot · [Godot 4.7 Runtime Non-Voronoi Mesh Fracturing](godot/2026-12-02-openfracture-mesh-fracture/README.en.md)
 
