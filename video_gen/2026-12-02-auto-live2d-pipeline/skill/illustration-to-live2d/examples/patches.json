@@ -1,0 +1,49 @@
+{
+ "bundle_dir": "build/bundle",
+ "source": "inputs/character_studio.png",
+ "face_crop": "inputs/character_face.png",
+ "expr": "build/expr/expr_closed.png",
+ "ss": 2,
+ "crop_to_source": [
+  0.8423913,
+  361.66,
+  0.0
+ ],
+ "static_box": [
+  280,
+  250,
+  580,
+  530
+ ],
+ "win": [
+  560,
+  180,
+  900,
+  470
+ ],
+ "eyes_rois": [
+  [
+   618,
+   272,
+   716,
+   356
+  ],
+  [
+   728,
+   226,
+   826,
+   316
+  ]
+ ],
+ "mouth_roi": [
+  680,
+  350,
+  762,
+  422
+ ],
+ "patches": {
+  "face": "face"
+ },
+ "thr": 12.0,
+ "thr_open": 22.0
+}

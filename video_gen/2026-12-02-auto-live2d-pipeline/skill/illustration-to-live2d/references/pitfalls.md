@@ -1,59 +1,121 @@
-# Field-Tested Pitfalls & Fixes (Single Illustration -> 2.5D Live2D)
+# Field-tested pitfalls: single illustration → 2.5D Live2D
 
-Every pitfall below was encountered while building and verifying the pipeline on two contrasting character styles (a tall-proportioned anime heroine and a thick-outline chibi mascot).
+Every item below was hit while building the pipeline on three characters: a tall-proportioned
+anime heroine, a thick-outline chibi mascot, and a tall whale-maid illustration (the demo). Items
+marked **seen** were observed in a run; items marked **rule** are the step that prevents them.
 
-## 1. General AI Layer Decomposition Behaves Differently on Chibi vs. Tall Anime
+## 1. The decomposer needs a part list
 
-- **Symptom**: On a tall character with a plain background, general `layer_decompose` splits 12 anatomical parts (back hair, torso, arms, skirt, legs, neck, face, eyes, brows, mouth, front hair). On a thick-outline chibi illustration, the same model keeps the entire character fused as 1 transparent cutout and only pops off small surface accessories (bows, badges, gems)—even on a second pass with the background already removed.
-- **Root cause**: General image decomposers segment visually separable objects/overlays rather than anime rigging anatomy; continuous black ink outlines glue chibi head, hair, and torso together.
-- **Fix**: Inspect the returned contact sheet first. When the body stays fused, use a **hybrid split**: keep the AI-separated background + floating accessories (the second pass cleanly inpaints underneath the accessories!), then perform clean contour segmentation on the cutout for `head`, `body`, `back_hair`, and `tail`.
+- **Seen**: the same layer-decomposition call returned **2 layers** (background + one whole
+  character cutout) with no prompt and **16 layers** with a short part list.
+- **Rule**: pass the anatomical part list as the prompt, back to front, in the words a Live2D
+  rigger uses: `后发，尾巴，双腿，裙摆，围裙，身体，左手臂，右手臂，脖子，脸，眼睛，嘴巴，前发，头饰，耳朵`.
+  Ask for "脸" and you get a complete featureless face oval — the base for expression patches.
 
-## 2. Decomposed Layers Arrive at Arbitrary Scales (0.25x – 1.0x)
+## 2. HTTP 400 "image content could not be processed" is about the image, not the prompt
 
-- **Symptom**: Translation-only template matching places eyes, arms, and accessories in completely wrong positions.
-- **Root cause**: Each returned PNG is cropped and independently rescaled rather than exported on the source canvas.
-- **Fix**: Use scale-invariant SIFT + RANSAC similarity (`estimateAffinePartial2D`) for textured layers and bounded multi-scale masked SSD (`TM_CCORR`) for small parts with few keypoints.
+- **Seen**: a 1472×2616 image and a 1240×2204 image on a pure white background were both rejected;
+  the same figure, downscaled and composited on a grey studio gradient, went through.
+- **Rule**: `make_studio_bg.py` before the call — long side under ~2500 px, no pure white
+  background, fixed 2:3 canvas with padding. Rejected calls were not billed; do not resend the
+  same bytes.
 
-## 3. Smooth Face-Skin Layer Scaling Bug ("Swollen Cheek Bulge")
+## 3. Thick-outline chibi art does not split
 
-- **Symptom**: After assembly, the lower-right cheek bulges far past the jawline and covers the ear and neck.
-- **Root cause**: Matching a nearly uniform skin-colored face layer by interior pixel color alone allows a scaled-up copy (e.g. `0.39x` instead of `0.285x`, +37% oversized) to swallow the interior skin template with low color error while ignoring silhouette boundaries.
-- **Fix**: Never align smooth face-skin layers by interior color alone. Match the **lower jawline alpha border against the original image's Sobel luminance edges** (ignoring the forehead hidden under bangs), or preserve the 1:1 head silhouette from the cutout.
+- **Seen**: on a thick-ink chibi mascot the unprompted decomposer kept the whole character as one
+  cutout and popped off only surface accessories (bows, badges), even on a second pass with the
+  background already removed. Not retried with a part list.
+- **Rule**: normal-proportion illustrations split cleanly. For a chibi, budget one cheap prompted
+  call first; if it still comes back fused, fall back to local contour cuts for head / body /
+  hair and keep the AI background and accessories.
 
-## 4. Neck Flat-Cut Edge & Gap When Head Tilts or Nods
+## 4. Every layer comes cropped at its own scale
 
-- **Symptom**: On head tilt or close-up nod, a sharp horizontal flat cut or dark gap appears between the chin and the top of the neck.
-- **Root cause**: The split neck layer terminates right at the static chin shadow line with zero upward margin behind the jaw.
-- **Fix**: Extend/inpaint the upper neck or collar backing 30–40 px upward behind the chin before compositing (`extend_layer_inward`), and bind the head rotation pivot to the moving top of the torso transform rather than a fixed canvas coordinate.
+- **Seen**: part scales from **0.22× to 1.0×** (tail 0.645, neck 0.25, face oval 0.31, skirt 1.00).
+- **Rule**: never place by translation only. Textured parts: SIFT similarity + RANSAC
+  (`method: sift`, ratio 0.85, 3 px threshold, ≥ 8 inliers). Small parts: masked SSD in a tight
+  window with a plausible scale range.
 
-## 5. Shoulder & Left-Arm Cut Seam Over Torso Straps
+## 5. Featureless parts have no keypoints — and interior matching bulges
 
-- **Symptom**: A polygonal pale-skin facet or dark gap shows along the shoulder where an independently split arm overlaps a dark outfit strap.
-- **Root cause**: Placing a split arm above the torso keeps the forearm/hand in front of the skirt/hip, but exposes its polygonal top cut over the shoulder strap; placing it behind fixes the shoulder but clips the hand behind the hip.
-- **Fix**: When arms do not require wide independent animation (e.g. hands clasped or resting), keep torso + arms as one continuous mesh layer so shoulder seams cannot exist. If arms must swing independently, split at the elbow (upper arm behind strap, forearm in front of hip) and apply soft alpha feathering at the joint.
+- **Seen**: SIFT found nothing on the neck and the face oval. On an earlier character the smooth
+  face layer was matched by interior skin colour and landed at **0.39× instead of 0.285×**, so
+  the lower-right cheek bulged past the jawline and covered the ear — the most visible defect of
+  that run. On the face oval, connected components of "skin colour" failed too: eye and mouth
+  strokes fragment the skin region into islands.
+- **Rule**: neck and single ears → `edge` (alpha border vs. Sobel edges, `skip_top` for the edge
+  hidden under the chin). Complete face oval → `cover`: skin must fall inside the oval, hair /
+  background / collar outside, the lower border snapped to the jawline (`ymax`, `edge_w`).
+  Smooth face skin with a jawline only → `jaw`. Always check `check_rebuild.png` at the cheek.
 
-## 6. Thin Occluded Parts (Brows Under Bangs) Snap to Lashes or Collars
+## 6. Fused layers and re-drawn parts
 
-- **Symptom**: Multi-scale masked SSD matches thin dark brow strokes onto thick upper eyelashes or dark clothing collars.
-- **Root cause**: Hair bangs occlude 50–80% of the brow strokes in the original illustration, leaving too little unoccluded signal for raw RGB matching.
-- **Fix**: Restrict the search window strictly above the detected eye bounding box, or omit/bake heavily occluded brows into the head layer.
+- **Seen**: both fin ears arrived as **one** layer with the left fin re-drawn larger; the mouth
+  layer was re-rendered in other colours and did not match the source at all.
+- **Rule**: `"split"` cuts a fused layer into connected components (left → right) and registers
+  each piece on its own window with its own scale. A re-drawn part is dropped, and the missing
+  piece is cut from the **source** by its difference against the featureless layer
+  (`mouth_open` in `cut_patches.py`).
 
-## 7. Dedicated Background-Removal Endpoint Timeouts
+## 7. Neck gaps when the head moves
 
-- **Symptom**: Standalone matting/remove-background calls fail with upstream download or TLS timeouts.
-- **Fix**: Skip the separate matting call and send the opaque original directly to `layer_decompose`, which outputs the background as layer 1 and transparent RGBA character layers on top.
+- **Seen**: on the first character the neck was cut tight under the chin and showed a flat cut
+  edge as soon as the head tilted. Extending it by tiling the bottom (outline) row painted dark
+  stripes.
+- **Rule**: the neck is its own part, placed **behind the torso**, extended downward by repeating
+  an interior row (`extend_bottom`, 30 px), and in the stage it blends from the head transform at
+  the top to the body transform at the collar. Head rotation pivots at the neck base.
 
-## 8. Expression Patch Bleed & Uncovered Iris Slivers
+## 8. Shoulder and arm seams
 
-- **Symptom**: A single rectangular eye ROI dips down into the mouth, making the mouth disappear during a blink; or too high a diff threshold leaves a thin crescent of blue iris peeking beneath the closed eyelid.
-- **Fix**: Extract left and right eyes from **two independent eye ROIs** with a lower diff threshold (`10–12`) and generous elliptical dilation (`16–20 px`) before Gaussian feathering, keeping the mouth ROI strictly separate.
+- **Seen**: on the first character an arm layer placed above the torso showed its polygonal cut
+  over the shoulder strap; behind the torso, the hand disappeared behind the hip.
+- **Rule**: arms that do not need wide swings stay on one continuous mesh with the torso, or —
+  as in the demo — separate arm parts rotate only ±0.02 rad about a shoulder pivot that sits
+  inside the sleeve, so the cut stays hidden. For real swings split at the elbow (upper arm
+  behind the strap, forearm in front of the hip) and feather the joint.
 
-## 9. Blinks Landing on Wide-Open Mouth ("Yawning Look")
+## 9. Expression edit registration
 
-- **Symptom**: Periodic blinks collide with loud vowels mid-sentence, making the character look like they are yawning or wincing.
-- **Fix**: Run `ffmpeg silencedetect` on the voice WAV and place every blink timestamp inside an inter-clause silence pause (mouth closed).
+- **Seen**: the AI edit is "same framing" but not pixel-aligned (scale 0.4025 in the demo).
+- **Rule**: generate the edit from a **square face crop**; register it with SIFT on the static
+  region only (mask eyes and mouth) and require static mean abs diff under ~10 (demo 6.8 with
+  482 / 1140 inliers). Then cut by per-pixel difference inside **two separate eye ROIs and one
+  mouth ROI** — one box for both eyes dips into the mouth and the mouth vanishes on every blink.
+  Dilate 14–18 px so no iris sliver survives under the closed lid, Gaussian-feather the alpha.
 
-## 10. Formant Lip-Sync & Single-Mouth-Patch Limits
+## 10. Blinks on an open mouth read as a yawn
 
-- **Symptom**: LPC F1/F2 formant extraction is lightweight and real-time, but vowel counts can bias toward open vowels (`A`/`U`) depending on voice timbre, and a single open-mouth image cannot truly change tongue/teeth geometry across `A/I/U/E/O`.
-- **Fix**: Modulate horizontal/vertical mouth scale around the mouth centroid per vowel weight (`A` taller, `O/U` narrower/rounder, `E/I` wider), or generate 2–3 distinct mouth patches (`closed`, `A`, `O`) if close-up dialogue is the primary shot.
+- **Seen**: fixed-interval blinks landed on loud vowels. In the first render of the demo a blink
+  in the last second landed on an open mouth because the voice line is voiced to its end.
+- **Rule**: take blink times from `ffmpeg silencedetect` pauses **and** check `visemes.json`
+  openness is 0 there. Nine blinks in the demo, all with the mouth closed.
+
+## 11. The decomposer repaints the backdrop
+
+- **Seen**: background layer vs. source backdrop, mean abs diff 1.77 on a character-free border
+  frame — enough to see in a split screen.
+- **Rule**: fit a per-channel linear map on the border frame (`register_layers.py` does it) so the
+  puppet's backdrop matches the source.
+
+## 12. Stage numbers
+
+- **Seen**: exploded-view offsets written in screen px were added in bundle units and the parts
+  barely moved (camera scale 0.245); the rig camera clipped the ahoge; captions ran under the
+  branding watermark (bottom-right from x≈1480 at 1920 px).
+- **Rule**: convert screen-px offsets with `/ camera scale`; fit the whole figure with a margin
+  before adding a legend; keep caption pills left of x≈1450 and measure them in the browser.
+
+## 13. One open-mouth patch is not five mouth shapes
+
+- **Seen**: LPC formants give a usable A/I/U/E/O balance (demo line: 611 frames, 462 voiced) but
+  all vowels come from one open-mouth patch warped around the mouth centre.
+- **Rule**: fine for upper-body shots. A close-up dialogue needs two or three painted mouth
+  shapes (closed, A, O) cross-faded by the same weights.
+
+## 14. Small parts under bangs, and background removal
+
+- **Seen**: thin brow strokes under bangs snapped onto eyelashes or dark collars; a standalone
+  background-removal call timed out.
+- **Rule**: brows get a tight window above the eyes or are dropped when mostly occluded. Skip the
+  separate matting call — the decomposition separates the background itself.

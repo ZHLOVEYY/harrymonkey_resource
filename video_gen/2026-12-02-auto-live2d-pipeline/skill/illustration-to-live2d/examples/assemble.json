@@ -1,0 +1,155 @@
+{
+ "source": "inputs/character_studio.png",
+ "layers_dir": "build/parts",
+ "out_dir": "build/bundle",
+ "bg": "L01.png",
+ "ss": 2,
+ "parts": [
+  {
+   "file": "L02.png",
+   "name": "tail",
+   "method": "sift",
+   "parent": "tail"
+  },
+  {
+   "file": "L04.png",
+   "name": "back_hair",
+   "method": "sift",
+   "parent": "back_hair"
+  },
+  {
+   "file": "L03.png",
+   "name": "legs",
+   "method": "sift",
+   "parent": "body"
+  },
+  {
+   "file": "L05.png",
+   "name": "skirt",
+   "method": "sift",
+   "parent": "body"
+  },
+  {
+   "file": "L06.png",
+   "name": "apron",
+   "method": "sift",
+   "parent": "body"
+  },
+  {
+   "file": "L10.png",
+   "name": "neck",
+   "method": "edge",
+   "parent": "head",
+   "win": [
+    560,
+    360,
+    900,
+    640
+   ],
+   "scale": [
+    0.15,
+    0.5
+   ],
+   "skip_top": 0.3,
+   "extend_bottom": 30
+  },
+  {
+   "file": "L07.png",
+   "name": "torso",
+   "method": "sift",
+   "parent": "body"
+  },
+  {
+   "file": "L08.png",
+   "name": "arm_right",
+   "method": "sift",
+   "parent": "arm_r"
+  },
+  {
+   "file": "L09.png",
+   "name": "arm_left",
+   "method": "sift",
+   "parent": "arm_l"
+  },
+  {
+   "file": "L11.png",
+   "name": "face",
+   "method": "cover",
+   "parent": "head",
+   "win": [
+    480,
+    60,
+    1000,
+    580
+   ],
+   "scale": [
+    0.28,
+    0.5
+   ],
+   "ymax": 446,
+   "edge_w": 1.5
+  },
+  {
+   "file": "L14.png",
+   "name": "eyes",
+   "method": "ssd",
+   "parent": "head",
+   "win": [
+    600,
+    200,
+    850,
+    380
+   ],
+   "scale": [
+    0.15,
+    0.4
+   ]
+  },
+  {
+   "file": "L13.png",
+   "name": "ear",
+   "method": "edge",
+   "parent": "head",
+   "split": [
+    {
+     "suffix": "left",
+     "win": [
+      470,
+      280,
+      700,
+      480
+     ],
+     "scale": [
+      0.2,
+      0.6
+     ]
+    },
+    {
+     "suffix": "right",
+     "win": [
+      780,
+      160,
+      1060,
+      400
+     ],
+     "scale": [
+      0.2,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "file": "L12.png",
+   "name": "front_hair",
+   "method": "sift",
+   "parent": "head"
+  },
+  {
+   "file": "L16.png",
+   "name": "headdress",
+   "method": "sift",
+   "parent": "head"
+  }
+ ]
+}

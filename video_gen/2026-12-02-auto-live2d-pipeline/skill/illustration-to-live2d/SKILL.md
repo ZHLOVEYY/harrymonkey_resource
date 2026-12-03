@@ -1,101 +1,190 @@
 ---
 name: illustration-to-live2d
-description: Turn a single character illustration into a rigged 2.5D Live2D-style animated character in a WebGL2 browser stage with breathing, blinking, damped-spring hair/tail/ear physics, and real-time TTS A/I/U/E/O formant lip-sync. Use when converting static 2D character art into an animated talking portrait or showcase video without proprietary Live2D Cubism tooling.
+description: Turn a single character illustration into a rigged 2.5D Live2D-style talking character. Prompt-steered anatomical layer split (tail, legs, back hair, skirt, torso, both arms, neck, face oval, eyes, ears, front hair, headdress), per-part registration, closed-eye / closed-mouth / open-mouth patches, damped-spring hair / ear / tail physics, LPC formant A/I/U/E/O lip-sync and a deterministic WebGL2 capture. Use when converting static 2D character art into an animated talking portrait or a showcase video without Live2D Cubism.
 ---
 
 # illustration-to-live2d
 
-Convert a single static character illustration into a real-time 2.5D WebGL2 puppet with layered parallax, damped-spring secondary motion, seamless expression patches, and formant-driven lip-sync.
+One static illustration in, a living 2.5D puppet out: it breathes, blinks, turns its head, sways
+its hair, ears and tail, and speaks a voice line with A/I/U/E/O mouth shapes. Everything runs
+from scripts, so the result is reproducible frame by frame.
 
-## Pipeline Overview
+Read `references/pitfalls.md` before the first run on a new character. It lists, in the order
+they bite, what goes wrong and which step prevents it.
 
-```
-Single Illustration
-  ├── 1. Layer Split (AI layer decompose + hybrid contour cut & inward backing extension)
-  ├── 2. Multi-Method Registration (SIFT similarity + contour-edge + masked SSD)
-  ├── 3. Expression Patch (in-place same-framing AI edit -> SIFT/ECC -> per-feature diff mask)
-  ├── 4. Voice & Lip-Sync (TTS WAV -> LPC F1/F2 formants -> A/I/U/E/O + silence-aligned blinks)
-  └── 5. WebGL2 2.5D Stage (per-vertex mesh warp + 240 Hz damped springs + frame-exact capture)
-```
+## What you need
 
-Read `references/pitfalls.md` before running on a new character—it documents the exact failure modes (swollen face alignment, neck cut gaps, shoulder/arm seams, chibi vs. tall-anime split differences, eye-mask bleed, yawning blinks) and how each step prevents them.
-
-## Prerequisites
-
-- Python 3.10+ with `pillow`, `numpy`, `scipy`, `opencv-python-headless`
-- Node.js 18+ with `playwright-core` (plus Chrome/Chromium) for deterministic capture
+- Python 3.10+ with `numpy` and `opencv-python-headless` (visemes: `scipy`)
+- Node.js 18+ with `playwright-core` and a Chrome / Chromium install, for the frame-exact capture
 - `ffmpeg` and `ffprobe` on `PATH`
-- An image layer-decomposition model, an in-place image-editing model (for closed-eye / mouth patches), and a TTS generator (or any existing voice WAV)
+- Three image / audio models, any vendor that offers them:
+  a **layer-decomposition** model that takes a part list (the demo used MiniMax Design
+  `generate_image:layer_decompose`), an **in-place image edit** model for the closed-eyes +
+  closed-mouth expression (MiniMax-H3-Image), an optional **super-resolution** model for small
+  sources, and a TTS voice (or any voice WAV you already have).
 
-## Step 1 — Layer Decomposition & Hybrid Cut
+## Pipeline
 
-1. Run your AI layer-decomposition tool on the original illustration.
-   - If a dedicated matting/background-removal endpoint fails or times out, skip it and pass the opaque original straight to layer decomposition (it separates the background as layer 1).
-2. Inspect every returned layer on a checkerboard contact sheet before writing alignment code.
-   - **Tall anime proportions (clean background)**: decomposition typically returns 10–12 anatomical RGBA parts (back hair, torso, arms, skirt, legs, neck, face, eyes, mouth, front hair) plus background.
-   - **Thick-outline chibi / Q-version illustrations**: general decomposers often keep the entire character fused as one clean transparent cutout and only separate surface accessories (bows, badges, gems). Run a clean local contour split on the cutout into `tail` / `back_hair` / `body` / `head` while keeping the AI-extracted background and floating accessories.
-3. **Inward backing extension (mandatory for moving joints)**:
-   - Extend `neck` / upper `body` collar 30–40 px upward behind the chin so head tilt/nod never exposes a horizontal gap.
-   - Extend `back_hair` 40–55 px inward behind the torso/head and `tail` 35–45 px inward behind the skirt hem so spring sway never opens a crack.
-   - Keep torso + arms as one continuous layer unless arms need wide independent swings; if split, place upper shoulder behind torso straps or feather the joint carefully.
+```
+illustration (white bg, any size)
+  0. make_studio_bg.py      cap the long side, grey studio backdrop      -> studio canvas
+  1. layer decompose        + a comma-separated anatomical part list      -> L01..L16 RGBA
+  2. register_layers.py     per-part placement back on the studio canvas  -> bundle/ + rig.json
+  3. cut_patches.py         closed-eye edit + source -> 3 expression patches
+  4. visemes.py             voice WAV -> A/I/U/E/O + openness per frame   -> visemes.json
+  5. templates/stage.js     WebGL2 2.5D stage, renderAt(t) pure in t
+  6. capture.mjs + ffmpeg   frame-exact JPEGs -> mux with the voice       -> demo.mp4
+```
 
-## Step 2 — Multi-Method Layer Registration
+`scripts/run_example.sh` chains 2–6 (`site`, `stage`, `test [times]`, `full`).
+`examples/` holds the two config files of the demo character.
 
-AI layer decomposers commonly return each cropped part at its own arbitrary scale (e.g. `0.25x` to `1.0x`), NOT 1:1 canvas crops. Never use translation-only template matching.
+## Step 0 — Prepare the image
 
-Choose the alignment method by texture density:
+Decomposition models reject some inputs outright (HTTP 400 "image content could not be
+processed"): long sides above roughly 2500 px and pure white backgrounds. Run
 
-| Layer type | Method | Why |
+```bash
+python3 scripts/make_studio_bg.py character.png character_studio.png --max-side 2204 --aspect 2:3
+```
+
+It removes a white background with a soft threshold, caps the long side, and composites the
+figure onto a grey studio gradient with padding. All later coordinates refer to this **studio
+canvas** (source px). A source of 368×654 was first super-resolved ×4, then reduced to 1240×2204
+and padded to 1468×2204; the canvas stays under the 2500 px limit.
+
+## Step 1 — Decompose with a part list
+
+Call the layer-decomposition model **with the part list as the prompt**, back to front, naming
+parts the way a Live2D rigger would. Without a list the same model returned only two layers
+(background + one whole-character cutout); with the list it returned sixteen in one call:
+
+> 后发，鲸鱼尾巴，双腿，裙摆，围裙，身体，左手臂，右手臂，脖子，脸，眼睛，嘴巴，前发，头饰，鱼鳍耳朵
+
+What came back, and what to expect in general:
+
+- a full-canvas **background** with the character painted out (keep it: the split-screen shot
+  uses it behind the puppet);
+- **body parts** with the occluded areas completed: the neck continues under the chin, the
+  torso is whole under the apron and arms, the legs continue under the skirt;
+- a complete, **featureless face oval** (no eyes, no mouth) — the base for expression patches;
+- **eyes** and **mouth** as separate small layers;
+- one fused layer for paired parts (both fin ears in one image).
+
+Inspect every layer on a checkerboard sheet before writing any placement code:
+`register_layers.py` writes `check_parts.png` for that.
+
+## Step 2 — Register every part
+
+Each returned layer is cropped **and at its own scale** (0.22× to 1.0× in the demo), so nothing
+is a 1:1 canvas crop. `register_layers.py` places each part back on the studio canvas with the
+method that suits its texture, resamples everything to a common bundle scale (`ss`, 2× in the
+demo) and crops each part to its own bbox:
+
+| Part | `method` | Why |
 |---|---|---|
-| Textured parts (hair, torso, dress, legs, large bows) | SIFT keypoints + RANSAC `estimateAffinePartial2D` (similarity) | Recovers exact scale + translation with sub-pixel accuracy |
-| Smooth low-texture face skin | **Lower jawline alpha-contour vs. source Sobel edge** (`jaw_edge_place`) | Interior-only color matching lets smooth skin scale 35–40% too big and bulge past the cheek |
-| Small distinct parts (eyes, mouth, gems, small bows) | Multi-scale exact masked SSD via `TM_CCORR` inside a tight search window | Avoids snapping onto dark collars or eyelashes |
-| Thin hair-occluded strokes (brows under bangs) | Tight window above eyes, or drop if >50% occluded | Raw RGB matching snaps to lash lines |
+| hair, skirt, apron, torso, legs, tail, arms, headdress | `sift` | SIFT similarity + RANSAC recovers scale, rotation and offset |
+| neck, single ears (crisp outline, flat colour) | `edge` | alpha border against the image's Sobel edges; `skip_top` ignores the edge hidden under the chin |
+| complete featureless face oval | `cover` | skin pixels must fall inside the oval, hair / background / collar outside, lower border snapped to the jawline (`ymax`, `edge_w`) |
+| smooth face skin with a jawline only | `jaw` | lower jawline border against Sobel edges |
+| eyes, brows, gems | `ssd` | exact masked SSD in a tight window |
 
-Verify the assembled stack with a side-by-side `original | rebuilt` head close-up before moving on.
+A config entry:
 
-## Step 3 — In-Place Expression Patches
+```json
+{"file": "L10.png", "name": "neck", "method": "edge", "parent": "head",
+ "win": [560, 360, 900, 640], "scale": [0.15, 0.5], "skip_top": 0.3, "extend_bottom": 30}
+```
 
-Instead of rubber-stretching static eyelids or mouths, generate one same-framing expression edit from a square face crop:
-- If the original has **open eyes + closed mouth** → edit to **closed eyes + open "A" mouth**.
-- If the original has **open eyes + open mouth** → edit to **closed eyes + closed gentle smile** (then use the original open mouth for vowel warping).
+- `win` is the search window in source px; `scale` the plausible scale range. Derive the range
+  from `part size ÷ window size`.
+- `extend_bottom` repeats the part's interior row downward so it tucks behind the part in
+  front (neck behind the torso, back hair behind the shoulders).
+- `"split": [{"suffix": "left", ...}, {"suffix": "right", ...}]` cuts a fused layer into its
+  connected components, left to right, and registers each piece on its own window.
+- `parent` names the stage group: `head`, `body`, `arm_l`, `arm_r`, `tail`, `back_hair`.
 
-Registration and extraction:
-1. Mask out the eye/mouth region on the base crop, run SIFT similarity + optional `findTransformECC` on static regions (hair, headdress, collar), and verify static mean abs diff `< 12`.
-2. Compute per-pixel RGB difference `|warped_expr - base_crop|`.
-3. Extract `eyes_closed` using **two separate eye ROIs** (left eye and right eye independently—never one box that can dip into the mouth), dilate 16–20 px so lower iris rims are 100% covered, and Gaussian-feather the alpha edge.
-4. Extract `mouth_closed` / `mouth_open` from its own tight ROI with feathered alpha.
+Output: `bundle/layers/*.png`, `bundle/rig.json` (canvas, per-part bbox, z, parent, role, a
+placement report, a fidelity summary), `check_parts.png` and `check_rebuild.png` (source next to
+the rebuilt stack). The rebuild must match the source except where patches will go (the mouth).
 
-## Step 4 — Voice, LPC Formant Lip-Sync & Silence-Aligned Blinks
+Demo placements, for calibration: tail 0.645, back hair 1.00, legs 0.40, skirt 1.00, apron 0.73,
+neck 0.25, torso 0.55, right arm 0.46, left arm 0.63, face oval 0.31, eyes 0.24, ears 0.23 / 0.50,
+front hair 0.43, headdress 0.43.
 
-1. Generate or supply a voice track (`WAV`, 24 kHz or 44.1 kHz).
-2. Extract frame-accurate `A / I / U / E / O` vowel weights and speech openness with `scripts/visemes.py`:
-   ```bash
-   python scripts/visemes.py voice.wav visemes.json 60
-   ```
-   The script decimates to 12 kHz, runs order-12 Levinson-Durbin LPC per 25 ms Hamming window, extracts F1/F2 formants, maps them to vowel prototypes (`A/I/U/E/O`), and smooths openness with 10 ms attack / 70 ms release.
-3. Schedule blinks strictly inside inter-clause silence gaps found via `ffmpeg`:
-   ```bash
-   ffmpeg -i voice.wav -af "silencedetect=noise=-38dB:d=0.25" -f null -
-   ```
-   Never place periodic blinks blindly over speech—blinking while the mouth is wide open reads as yawning.
+## Step 3 — Expression patches
 
-## Step 5 — WebGL2 2.5D Stage & Frame-Exact Capture
+Generate **one** same-framing edit from a square face crop of the studio image: "change only the
+expression, eyes gently closed, mouth a small closed smile, every other pixel identical". Then
 
-1. Render all layers in a WebGL2 stage using premultiplied alpha (`gl.blendFunc(ONE, ONE_MINUS_SRC_ALPHA)`) and a subdivided deformable grid per layer.
-2. Pre-simulate all secondary springs (back hair, bangs/ahoge, ears, tail) deterministically at 240 Hz from the timeline state `stateAt(t)` so `window.renderAt(t)` is a pure function of `t`.
-3. Capture frames deterministically (zero audio/video drift) with `scripts/capture.mjs`:
-   ```bash
-   node scripts/capture.mjs "<local_stage_url>" 31.6 out_capture 1920x1080
-   ```
-4. Mix and mux the voice track at exact offsets with `ffmpeg` (`-c:v libx264 -pix_fmt yuv420p -crf 18`).
+```bash
+python3 scripts/cut_patches.py patches.json
+```
 
-## Visual Quality Gate (Do Before Delivery)
+1. Register the edit on the crop with SIFT on the **static region only** (mask out eyes and
+   mouth). The demo: 482 / 1140 inliers, mean abs diff 6.8 on static pixels.
+2. Map crop px to bundle px (crop offset + rescale) and compute the per-pixel difference between
+   the registered edit and the source.
+3. Threshold the difference inside **two separate eye ROIs and one mouth ROI**, open, close,
+   dilate 14–18 px so no iris sliver survives, Gaussian-feather the alpha:
+   `eyes_closed` and `mouth_closed` come from the edit.
+4. `mouth_open` is cut from the **source itself**: difference between the source and the
+   featureless face layer inside the mouth ROI. Use it when the decomposer re-renders the mouth
+   part in other colours (it did).
 
-Inspect a 6-frame contact sheet, the 1.5 s opening frame, and close-up blink/turn frames:
-- [ ] Face silhouette matches original with zero cheek/jaw bulge
-- [ ] Head tilt/nod reveals zero neck flat-cut gap
-- [ ] Shoulder/arm joints have zero polygonal cut seams over straps or sleeves
-- [ ] Closed-eye patch covers 100% of both irises and never touches the mouth
-- [ ] Every blink during speech lands in a silence pause with mouth closed
-- [ ] Captions and meters never collide with character feet, face, or badges
+Output: three patch layers appended to `rig.json` (`role: patch`, `parent: head`) and
+`check_patches.png` (edit, source, open mouth over source, closed eyes + mouth over source).
+
+If the source has closed eyes, invert the roles: cut `eyes_open` from the source and take the
+closed shapes from the edit the same way.
+
+## Step 4 — Voice, formants and blinks
+
+```bash
+python3 scripts/visemes.py voice.wav visemes.json 60
+ffmpeg -i voice.wav -af "silencedetect=noise=-38dB:d=0.25" -f null -
+```
+
+`visemes.py` decimates to 12 kHz, runs order-12 LPC per 25 ms window, reads F1 / F2 and writes
+per-frame openness plus soft A/I/U/E/O weights (60 fps). The demo line: 611 frames, 462 voiced.
+
+Blinks go **only** inside the detected pauses, and never in the final seconds of a line that is
+voiced to its end — check `visemes.json`, not only the pause list.
+
+## Step 5 — Stage and capture
+
+`templates/stage.js` is the demo stage; the constants at the top of the file are
+character-specific (pivots, explode offsets, labels, camera keys, blinks). It
+
+- draws every part as a subdivided WebGL2 grid with premultiplied alpha, deformed per vertex:
+  head group with 2.5D feature parallax, neck blending head → body along its length, back hair /
+  ahoge / ears / tail / skirt hem on damped springs pre-simulated at 240 Hz, arms rotating about
+  the shoulder pivots;
+- cross-fades `eyes` ↔ `eyes_closed`, `mouth_closed` ↔ `mouth_open`, and warps the open mouth per
+  vowel (A taller, O/U narrower, E/I wider);
+- exposes `window.renderAt(t)` — a pure function of time — so capture and audio share one clock.
+
+```bash
+STAGE_PORT=<free port> scripts/run_example.sh full
+# or by hand:
+node scripts/capture.mjs "<local_stage_url>" 31.6 out_capture 1920x1080 "0.6,7.0,12.6,24.2"   # check frames
+node scripts/capture.mjs "<local_stage_url>" 31.6 out_capture 1920x1080                       # all frames
+ffmpeg -framerate 30 -i out_capture/frames/%05d.jpg -i mixed.m4a -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a copy -shortest demo.mp4
+```
+
+## Quality gate
+
+Look at these before calling it done:
+
+- [ ] `check_rebuild.png`: rebuilt stack matches the source; no cheek or jaw bulge
+- [ ] `check_patches.png`: closed eyes cover both irises fully and never touch the mouth
+- [ ] Exploded view: every part visible, labelled, not overlapping, all inside the frame
+- [ ] Head turn at its extreme (crop head + neck): no flat cut, no gap at the collar
+- [ ] Every blink frame cropped: mouth closed at that instant
+- [ ] Captions, meters and labels clear of the figure and of the watermark corner
+
+## Limits
+
+2.5D layered deformation, not 3D: large side turns break the illusion. One open-mouth patch
+warped per vowel — a close-up dialogue needs two or three painted mouth shapes. No webcam face
+tracking, no Cubism `.cmo3` or VTube Studio export.

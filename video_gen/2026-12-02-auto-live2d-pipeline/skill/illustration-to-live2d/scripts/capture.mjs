@@ -1,8 +1,11 @@
-// node capture.mjs <url> <seconds> <out_dir> [WxH] [comma_times]
-// Frame-exact headless Chromium capture of any page exposing window.renderAt(t) and window.ready = true.
-import { mkdirSync } from 'node:fs'
+// node capture.mjs <url> <seconds> <out_dir> [WxH]
+// Frame-exact capture of a page that exposes window.renderAt(t): one JPEG per frame at 30 fps into
+// <out_dir>/frames/%05d.jpg, so the video clock and the audio clock share the same origin.
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { chromium } from 'playwright-core'
+import { mkdirSync } from 'node:fs'
+const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, 'x.js') : import.meta.url)
+const { chromium } = require('playwright-core')
 
 const [url, secs = '10', out = '.', res = '1920x1080', times = ''] = process.argv.slice(2)
 const [width, height] = res.split('x').map(Number)
@@ -25,5 +28,6 @@ for (let i = 0; i < n; i++) {
   await page.screenshot({ path: join(frames, `${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95, clip: { x: 0, y: 0, width, height } })
   if (i % 150 === 0) console.log(`frame ${i}/${n}  ${((Date.now() - t0) / 1000).toFixed(1)}s`)
 }
-console.log(`captured ${n} frames in ${((Date.now() - t0) / 1000).toFixed(1)}s`)
+const info = await page.evaluate(() => { const gl = document.getElementById('gl').getContext('webgl2'); const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'n/a' })
+console.log(`captured ${n} frames in ${((Date.now() - t0) / 1000).toFixed(1)}s  renderer: ${info}`)
 await browser.close()
