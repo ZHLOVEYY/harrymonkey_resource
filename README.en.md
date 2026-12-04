@@ -17,13 +17,14 @@ and the author's demo links.
 | Category | What | Entries |
 |---|---|---|
 | [godot](godot/README.en.md) | Godot engine, gameplay, rendering | 6 |
-| [blender](blender/README.en.md) | Modelling, materials, rigging, animation | 3 |
+| [blender](blender/README.en.md) | Modelling, materials, rigging, animation | 4 |
 | [video_gen](video_gen/README.en.md) | AI video and image generation (MiniMax H3 and others) | 3 |
 | [vfx](vfx/README.en.md) | Effects, shaders, particles | 1 |
 | [sound](sound/README.en.md) | Sound effects, music, voice | 0 |
 
 ## Latest (7 days — if it's quiet here, I'm deep in my own project~~) · [Full list](full.en.md)
 
+- 2026-12-04 · blender · [Forma: a Rust hard-surface modelling kernel for AI agents](blender/2026-12-04-forma-rust-modeling/README.en.md)
 - 2026-12-02 · video_gen · [Single Illustration to 2.5D Live2D Pipeline & Reusable Skill](video_gen/2026-12-02-auto-live2d-pipeline/README.en.md)
 - 2026-12-02 · video_gen · [Agent Sprite Forge: multi-skill pipeline from one master still to pixel-exact 2D sprites and maps](video_gen/2026-12-02-agent-sprite-forge/README.en.md)
 - 2026-12-02 · godot · [skill-endless-scene: an agent skill for procedural endless 3D travel scenes](godot/2026-12-02-endless-scene-skill/README.en.md)
